@@ -153,7 +153,7 @@ function show_dashboard(): void
     ?>
     <section class="toolbar" id="kalender">
         <a class="button secondary" href="<?= e(url('dashboard', ['month' => $month->modify('-1 month')->format('Y-m')])) ?>">Vorheriger Monat</a>
-        <h1><?= e($month->format('m.Y')) ?> – <?= e($nextMonth->format('m.Y')) ?></h1>
+        <h1><?= e(format_month_de($month)) ?> – <?= e(format_month_de($nextMonth)) ?></h1>
         <a class="button secondary" href="<?= e(url('dashboard', ['month' => $month->modify('+1 month')->format('Y-m')])) ?>">Nächster Monat</a>
     </section>
 
@@ -344,8 +344,8 @@ function render_calendar_month(DateTimeImmutable $month, int $userId): string
     ob_start();
     ?>
     <div class="calendar-month">
-        <h2><?= e($month->format('m.Y')) ?></h2>
-        <section class="calendar" aria-label="Buchungskalender <?= e($month->format('m.Y')) ?>">
+        <h2><?= e(format_month_de($month)) ?></h2>
+        <section class="calendar" aria-label="Buchungskalender <?= e(format_month_de($month)) ?>">
             <?php foreach (['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'] as $weekday): ?>
                 <div class="calendar-weekday"><?= e($weekday) ?></div>
             <?php endforeach; ?>

@@ -124,6 +124,16 @@ function format_date_de(string $date): string
     return (new DateTimeImmutable($date))->format('d.m.Y');
 }
 
+function format_month_de(DateTimeInterface $month): string
+{
+    $names = [
+        1 => 'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni',
+        'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember',
+    ];
+
+    return $names[(int) $month->format('n')] . ' ' . $month->format('Y');
+}
+
 function calendar_date_link(string $date): string
 {
     $month = (new DateTimeImmutable($date))->format('Y-m');
