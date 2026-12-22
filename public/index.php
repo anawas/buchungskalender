@@ -151,7 +151,7 @@ function show_dashboard(): void
 
     render_header('Kalender');
     ?>
-    <section class="toolbar">
+    <section class="toolbar" id="kalender">
         <a class="button secondary" href="<?= e(url('dashboard', ['month' => $month->modify('-1 month')->format('Y-m')])) ?>">Vorheriger Monat</a>
         <h1><?= e($month->format('m.Y')) ?></h1>
         <a class="button secondary" href="<?= e(url('dashboard', ['month' => $month->modify('+1 month')->format('Y-m')])) ?>">Nächster Monat</a>
@@ -414,8 +414,8 @@ function render_public_bookings(array $bookings): string
         <tbody>
         <?php foreach ($bookings as $booking): ?>
             <tr>
-                <td><?= e(format_date_de($booking['start_date'])) ?></td>
-                <td><?= e(format_date_de($booking['end_date'])) ?></td>
+                <td><?= calendar_date_link($booking['start_date']) ?></td>
+                <td><?= calendar_date_link($booking['end_date']) ?></td>
             </tr>
         <?php endforeach; ?>
         </tbody>
@@ -447,8 +447,8 @@ function render_own_bookings(array $bookings): string
             <?php foreach ($bookings as $booking): ?>
                 <tr>
                     <td><input type="checkbox" name="booking_ids[]" value="<?= e((string) $booking['id']) ?>"></td>
-                    <td><?= e(format_date_de($booking['start_date'])) ?></td>
-                    <td><?= e(format_date_de($booking['end_date'])) ?></td>
+                    <td><?= calendar_date_link($booking['start_date']) ?></td>
+                    <td><?= calendar_date_link($booking['end_date']) ?></td>
                     <td class="actions">
                         <a class="button secondary" href="<?= e(url('edit_booking', ['id' => $booking['id']])) ?>">Bearbeiten</a>
                         <button type="submit" name="delete_single" value="<?= e((string) $booking['id']) ?>" class="danger">Löschen</button>

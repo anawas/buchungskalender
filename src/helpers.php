@@ -123,3 +123,11 @@ function format_date_de(string $date): string
 {
     return (new DateTimeImmutable($date))->format('d.m.Y');
 }
+
+function calendar_date_link(string $date): string
+{
+    $month = (new DateTimeImmutable($date))->format('Y-m');
+    $href = url('dashboard', ['month' => $month]) . '#kalender';
+
+    return '<a href="' . e($href) . '" title="Im Kalender anzeigen">' . e(format_date_de($date)) . '</a>';
+}
