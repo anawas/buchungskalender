@@ -158,6 +158,14 @@ button:hover,
     text-decoration: none;
 }
 
+button.small,
+.button.small {
+    font-size: 0.8rem;
+    line-height: 1.2;
+    min-height: 1.25rem;
+    padding: 0.15rem 0.6rem;
+}
+
 .secondary {
     background: #eef2f7;
     color: var(--text);

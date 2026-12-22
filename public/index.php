@@ -192,12 +192,7 @@ function show_dashboard(): void
 
     <section class="panel">
         <h2>Alle bestehenden Buchungen</h2>
-        <?= render_public_bookings($publicBookings, array_column($ownBookings, 'id')) ?>
-    </section>
-
-    <section class="panel">
-        <h2>Meine Buchungen</h2>
-        <?= render_own_bookings($ownBookings) ?>
+        <?= render_bookings($publicBookings, array_column($ownBookings, 'id')) ?>
     </section>
     <?php
     render_footer();
@@ -315,17 +310,19 @@ function show_admin(): void
                     <tr>
                         <td><?= e($pendingUser['email']) ?></td>
                         <td><?= e(format_date_de(substr($pendingUser['created_at'], 0, 10))) ?></td>
-                        <td class="actions">
-                            <form method="post" action="<?= e(url('approve_user')) ?>">
-                                <?= csrf_field() ?>
-                                <input type="hidden" name="id" value="<?= e((string) $pendingUser['id']) ?>">
-                                <button type="submit" name="status" value="approved">Freigeben</button>
-                            </form>
-                            <form method="post" action="<?= e(url('approve_user')) ?>">
-                                <?= csrf_field() ?>
-                                <input type="hidden" name="id" value="<?= e((string) $pendingUser['id']) ?>">
-                                <button type="submit" name="status" value="rejected" class="danger">Ablehnen</button>
-                            </form>
+                        <td>
+                            <div class="actions">
+                                <form method="post" action="<?= e(url('approve_user')) ?>">
+                                    <?= csrf_field() ?>
+                                    <input type="hidden" name="id" value="<?= e((string) $pendingUser['id']) ?>">
+                                    <button type="submit" name="status" value="approved">Freigeben</button>
+                                </form>
+                                <form method="post" action="<?= e(url('approve_user')) ?>">
+                                    <?= csrf_field() ?>
+                                    <input type="hidden" name="id" value="<?= e((string) $pendingUser['id']) ?>">
+                                    <button type="submit" name="status" value="rejected" class="danger">Ablehnen</button>
+                                </form>
+                            </div>
                         </td>
                     </tr>
                 <?php endforeach; ?>
@@ -396,47 +393,13 @@ function expand_booking_days(array $bookings): array
     return $days;
 }
 
-function render_public_bookings(array $bookings, array $ownBookingIds = []): string
+function render_bookings(array $bookings, array $ownBookingIds = []): string
 {
-    $ownBookingIds = array_map('intval', $ownBookingIds);
-
     if ($bookings === []) {
         return '<p class="muted">Noch keine Buchungen vorhanden.</p>';
     }
 
-    ob_start();
-    ?>
-    <table>
-        <thead>
-        <tr>
-            <th>Start</th>
-            <th>Ende</th>
-        </tr>
-        </thead>
-        <tbody>
-        <?php foreach ($bookings as $booking): ?>
-            <?php $isOwn = in_array((int) $booking['id'], $ownBookingIds, true); ?>
-            <tr<?= $isOwn ? ' class="own-booking"' : '' ?>>
-                <td><?= calendar_date_link($booking['start_date']) ?></td>
-                <td>
-                    <?= calendar_date_link($booking['end_date']) ?>
-                    <?php if ($isOwn): ?>
-                        <span class="badge">Meine Buchung</span>
-                    <?php endif; ?>
-                </td>
-            </tr>
-        <?php endforeach; ?>
-        </tbody>
-    </table>
-    <?php
-    return (string) ob_get_clean();
-}
-
-function render_own_bookings(array $bookings): string
-{
-    if ($bookings === []) {
-        return '<p class="muted">Sie haben noch keine eigenen Buchungen.</p>';
-    }
+    $ownBookingIds = array_map('intval', $ownBookingIds);
 
     ob_start();
     ?>
@@ -453,19 +416,35 @@ function render_own_bookings(array $bookings): string
             </thead>
             <tbody>
             <?php foreach ($bookings as $booking): ?>
-                <tr>
-                    <td><input type="checkbox" name="booking_ids[]" value="<?= e((string) $booking['id']) ?>"></td>
+                <?php $isOwn = in_array((int) $booking['id'], $ownBookingIds, true); ?>
+                <tr<?= $isOwn ? ' class="own-booking"' : '' ?>>
+                    <td>
+                        <?php if ($isOwn): ?>
+                            <input type="checkbox" name="booking_ids[]" value="<?= e((string) $booking['id']) ?>" aria-label="Buchung auswählen">
+                        <?php endif; ?>
+                    </td>
                     <td><?= calendar_date_link($booking['start_date']) ?></td>
-                    <td><?= calendar_date_link($booking['end_date']) ?></td>
-                    <td class="actions">
-                        <a class="button secondary" href="<?= e(url('edit_booking', ['id' => $booking['id']])) ?>">Bearbeiten</a>
-                        <button type="submit" name="delete_single" value="<?= e((string) $booking['id']) ?>" class="danger">Löschen</button>
+                    <td>
+                        <?= calendar_date_link($booking['end_date']) ?>
+                        <?php if ($isOwn): ?>
+                            <span class="badge">Meine Buchung</span>
+                        <?php endif; ?>
+                    </td>
+                    <td>
+                        <?php if ($isOwn): ?>
+                            <div class="actions">
+                                <a class="button secondary small" href="<?= e(url('edit_booking', ['id' => $booking['id']])) ?>">Bearbeiten</a>
+                                <button type="submit" name="delete_single" value="<?= e((string) $booking['id']) ?>" class="danger small">Löschen</button>
+                            </div>
+                        <?php endif; ?>
                     </td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
         </table>
-        <button type="submit" class="danger">Ausgewählte löschen</button>
+        <?php if ($ownBookingIds !== []): ?>
+            <button type="submit" class="danger">Ausgewählte löschen</button>
+        <?php endif; ?>
     </form>
     <?php
     return (string) ob_get_clean();
