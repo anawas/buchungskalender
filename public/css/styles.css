@@ -226,6 +226,27 @@ button:hover,
     box-shadow: inset 0 0 0 4px var(--own);
 }
 
+.own-booking td {
+    background: #eef4fd;
+}
+
+.own-booking td:first-child {
+    box-shadow: inset 4px 0 0 var(--own);
+}
+
+.badge {
+    background: var(--own);
+    border-radius: 999px;
+    color: #fff;
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    margin-left: 0.5rem;
+    padding: 0.15rem 0.55rem;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
 .legend {
     align-items: center;
     display: flex;
@@ -332,6 +353,18 @@ th {
     td {
         border-bottom: 0;
         padding: 0.45rem 0;
+    }
+
+    .own-booking td {
+        padding-left: 0.6rem;
+    }
+
+    .own-booking td:first-child {
+        box-shadow: none;
+    }
+
+    .own-booking {
+        box-shadow: inset 4px 0 0 var(--own);
     }
 
     tr {

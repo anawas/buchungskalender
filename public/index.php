@@ -192,7 +192,7 @@ function show_dashboard(): void
 
     <section class="panel">
         <h2>Alle bestehenden Buchungen</h2>
-        <?= render_public_bookings($publicBookings) ?>
+        <?= render_public_bookings($publicBookings, array_column($ownBookings, 'id')) ?>
     </section>
 
     <section class="panel">
@@ -396,8 +396,10 @@ function expand_booking_days(array $bookings): array
     return $days;
 }
 
-function render_public_bookings(array $bookings): string
+function render_public_bookings(array $bookings, array $ownBookingIds = []): string
 {
+    $ownBookingIds = array_map('intval', $ownBookingIds);
+
     if ($bookings === []) {
         return '<p class="muted">Noch keine Buchungen vorhanden.</p>';
     }
@@ -413,9 +415,15 @@ function render_public_bookings(array $bookings): string
         </thead>
         <tbody>
         <?php foreach ($bookings as $booking): ?>
-            <tr>
+            <?php $isOwn = in_array((int) $booking['id'], $ownBookingIds, true); ?>
+            <tr<?= $isOwn ? ' class="own-booking"' : '' ?>>
                 <td><?= calendar_date_link($booking['start_date']) ?></td>
-                <td><?= calendar_date_link($booking['end_date']) ?></td>
+                <td>
+                    <?= calendar_date_link($booking['end_date']) ?>
+                    <?php if ($isOwn): ?>
+                        <span class="badge">Meine Buchung</span>
+                    <?php endif; ?>
+                </td>
             </tr>
         <?php endforeach; ?>
         </tbody>
