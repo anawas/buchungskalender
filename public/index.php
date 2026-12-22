@@ -145,7 +145,7 @@ function show_dashboard(): void
 {
     $user = require_login();
     $month = month_parameter();
-    $calendar = build_calendar($month, (int) $user['id']);
+    $nextMonth = $month->modify('+1 month');
     $publicBookings = Booking::allPublic();
     $ownBookings = Booking::forUser((int) $user['id']);
 
@@ -153,20 +153,14 @@ function show_dashboard(): void
     ?>
     <section class="toolbar" id="kalender">
         <a class="button secondary" href="<?= e(url('dashboard', ['month' => $month->modify('-1 month')->format('Y-m')])) ?>">Vorheriger Monat</a>
-        <h1><?= e($month->format('m.Y')) ?></h1>
+        <h1><?= e($month->format('m.Y')) ?> – <?= e($nextMonth->format('m.Y')) ?></h1>
         <a class="button secondary" href="<?= e(url('dashboard', ['month' => $month->modify('+1 month')->format('Y-m')])) ?>">Nächster Monat</a>
     </section>
 
-    <section class="calendar" aria-label="Buchungskalender">
-        <?php foreach (['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'] as $weekday): ?>
-            <div class="calendar-weekday"><?= e($weekday) ?></div>
-        <?php endforeach; ?>
-        <?php foreach ($calendar as $day): ?>
-            <div class="<?= e($day['class']) ?>">
-                <span class="day-number"><?= e($day['label']) ?></span>
-            </div>
-        <?php endforeach; ?>
-    </section>
+    <div class="calendar-months">
+        <?= render_calendar_month($month, (int) $user['id']) ?>
+        <?= render_calendar_month($nextMonth, (int) $user['id']) ?>
+    </div>
 
     <section class="grid two-columns">
         <div class="panel">
@@ -341,6 +335,29 @@ function approve_user(): void
     Auth::setApprovalStatus((int) ($_POST['id'] ?? 0), (string) ($_POST['status'] ?? ''));
     set_flash('success', 'Der Kontoantrag wurde aktualisiert.');
     redirect_to('admin');
+}
+
+function render_calendar_month(DateTimeImmutable $month, int $userId): string
+{
+    $calendar = build_calendar($month, $userId);
+
+    ob_start();
+    ?>
+    <div class="calendar-month">
+        <h2><?= e($month->format('m.Y')) ?></h2>
+        <section class="calendar" aria-label="Buchungskalender <?= e($month->format('m.Y')) ?>">
+            <?php foreach (['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'] as $weekday): ?>
+                <div class="calendar-weekday"><?= e($weekday) ?></div>
+            <?php endforeach; ?>
+            <?php foreach ($calendar as $day): ?>
+                <div class="<?= e($day['class']) ?>">
+                    <span class="day-number"><?= e($day['label']) ?></span>
+                </div>
+            <?php endforeach; ?>
+        </section>
+    </div>
+    <?php
+    return (string) ob_get_clean();
 }
 
 function build_calendar(DateTimeImmutable $month, int $userId): array
