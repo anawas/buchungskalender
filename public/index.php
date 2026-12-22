@@ -19,6 +19,7 @@ try {
         'delete_bookings' => delete_bookings(),
         'admin' => show_admin(),
         'approve_user' => approve_user(),
+        'delete_user' => delete_user(),
         default => show_dashboard(),
     };
 } catch (Throwable $exception) {
@@ -26,7 +27,7 @@ try {
     $fallback = match ($action) {
         'do_login' => 'login',
         'do_register' => 'register',
-        'approve_user' => 'admin',
+        'approve_user', 'delete_user' => 'admin',
         default => 'dashboard',
     };
     redirect_to($fallback);
@@ -280,8 +281,9 @@ function delete_bookings(): void
 
 function show_admin(): void
 {
-    require_admin();
+    $admin = require_admin();
     $pendingUsers = Auth::pendingUsers();
+    $allUsers = Auth::allUsers();
 
     render_header('Administration');
     ?>
@@ -324,8 +326,67 @@ function show_admin(): void
             </table>
         <?php endif; ?>
     </section>
+
+    <section class="panel">
+        <h2>Alle Benutzer</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>E-Mail-Adresse</th>
+                <th>Rolle</th>
+                <th>Status</th>
+                <th>Buchungen</th>
+                <th>Aktionen</th>
+            </tr>
+            </thead>
+            <tbody>
+            <?php foreach ($allUsers as $listedUser): ?>
+                <?php $isSelf = (int) $listedUser['id'] === (int) $admin['id']; ?>
+                <tr>
+                    <td><?= e($listedUser['email']) ?></td>
+                    <td><?= e(role_label_de($listedUser['role'])) ?></td>
+                    <td><?= e(status_label_de($listedUser['status'])) ?></td>
+                    <td><?= e((string) $listedUser['booking_count']) ?></td>
+                    <td>
+                        <?php if ($isSelf): ?>
+                            <span class="muted">Eigenes Konto</span>
+                        <?php else: ?>
+                            <?php
+                            $confirmMessage = sprintf(
+                                'Benutzer %s und %d Buchung(en) endgültig löschen?',
+                                $listedUser['email'],
+                                (int) $listedUser['booking_count']
+                            );
+                            ?>
+                            <form method="post" action="<?= e(url('delete_user')) ?>"
+                                  onsubmit="return confirm(<?= e((string) json_encode($confirmMessage, JSON_UNESCAPED_UNICODE)) ?>);">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="id" value="<?= e((string) $listedUser['id']) ?>">
+                                <button type="submit" class="danger small">Löschen</button>
+                            </form>
+                        <?php endif; ?>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </section>
     <?php
     render_footer();
+}
+
+function delete_user(): void
+{
+    $admin = require_admin();
+    verify_csrf();
+
+    $result = Auth::deleteUser((int) ($_POST['id'] ?? 0), (int) $admin['id']);
+    set_flash('success', sprintf(
+        'Der Benutzer %s und %d Buchung(en) wurden gelöscht.',
+        $result['email'],
+        $result['bookings']
+    ));
+    redirect_to('admin');
 }
 
 function approve_user(): void

@@ -134,6 +134,21 @@ function format_month_de(DateTimeInterface $month): string
     return $names[(int) $month->format('n')] . ' ' . $month->format('Y');
 }
 
+function role_label_de(string $role): string
+{
+    return $role === 'admin' ? 'Administrator' : 'Benutzer';
+}
+
+function status_label_de(string $status): string
+{
+    return match ($status) {
+        'approved' => 'Freigegeben',
+        'pending' => 'Wartet auf Freigabe',
+        'rejected' => 'Abgelehnt',
+        default => $status,
+    };
+}
+
 function calendar_date_link(string $date): string
 {
     $month = (new DateTimeImmutable($date))->format('Y-m');

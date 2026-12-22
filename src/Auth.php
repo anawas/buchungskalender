@@ -80,6 +80,52 @@ final class Auth
             ->fetchAll();
     }
 
+    public static function allUsers(): array
+    {
+        return Database::connection()
+            ->query(
+                'SELECT u.id, u.email, u.role, u.status, u.created_at, COUNT(b.id) AS booking_count
+                 FROM users u
+                 LEFT JOIN bookings b ON b.user_id = u.id
+                 GROUP BY u.id, u.email, u.role, u.status, u.created_at
+                 ORDER BY u.email ASC'
+            )
+            ->fetchAll();
+    }
+
+    /**
+     * Deletes a user together with all of their bookings.
+     *
+     * @return array{email: string, bookings: int}
+     */
+    public static function deleteUser(int $userId, int $actingAdminId): array
+    {
+        if ($userId === $actingAdminId) {
+            throw new InvalidArgumentException('Sie können Ihr eigenes Konto nicht löschen.');
+        }
+
+        $user = self::findById($userId);
+        if ($user === null) {
+            throw new InvalidArgumentException('Dieser Benutzer wurde nicht gefunden.');
+        }
+
+        $pdo = Database::connection();
+        $pdo->beginTransaction();
+        try {
+            $bookings = $pdo->prepare('DELETE FROM bookings WHERE user_id = :user_id');
+            $bookings->execute(['user_id' => $userId]);
+
+            $pdo->prepare('DELETE FROM users WHERE id = :id')->execute(['id' => $userId]);
+
+            $pdo->commit();
+        } catch (Throwable $exception) {
+            $pdo->rollBack();
+            throw $exception;
+        }
+
+        return ['email' => (string) $user['email'], 'bookings' => $bookings->rowCount()];
+    }
+
     public static function setApprovalStatus(int $userId, string $status): void
     {
         if (!in_array($status, ['approved', 'rejected'], true)) {
